@@ -16,6 +16,10 @@ struct File {
 	bool write;
 	bool modified;
 };
+
+struct Directory {
+	
+};
 // File I/O functions
 
 // Open a file handle for file `path` and put the file handle into `filestruct`

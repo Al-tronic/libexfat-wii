@@ -3,6 +3,7 @@
 int exfat_Open(struct _reent* r, void* filestruct, const char* path, int flags, int mode)
 {
 	struct File* file = (struct File*)filestruct;
+	const char* pathend = nullptr;
 	
 }
 

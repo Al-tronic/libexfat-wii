@@ -9,7 +9,7 @@
 
 struct File {
 	uint64_t size;
-	
+	uint64_t position;	
 	struct File* next; // Next file in a doubly linked list
 	struct File* prev; // Previous file in a doubly linked list
 	bool read;
@@ -34,4 +34,25 @@ ssize_t exfat_Read(struct _reent* r, void* handle, char* buffer, size_t len);
 off_t exfat_Seek(struct _reent* r, void* handle, off_t pos, int dir);
 
 int exfat_Rename(struct _reent* r, const char* oldname, const char* newname);
+
+int exfat_Stat(struct _reent* r, const char* path, struct stat* stat);
+
+int exfat_Fstat(struct _reent* r, void* file, struct stat* stat);
+
+int exfat_Chdir(struct _reent* r, const char* name);
+
+int exfat_Link(struct _reent* r, const char* curlink, const char* newlink);
+
+
+// Directory I/O
+
+int exfat_Mkdir(struct _reent* r, const char* path, int mode);
+
+DIR_ITER* exfat_Diropen(struct _reent* r, DIR_ITER* dirstate, const char* path);
+
+int exfat_Dirclose(struct _reent* r, DIR_ITER* dirstate);
+
+int exfat_Dirnext(struct _reent* r, DIR_ITER* dirstate, char* filename, struct stat* stat);
+
+
 #endif

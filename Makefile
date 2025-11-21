@@ -15,7 +15,7 @@ include $(DEVKITPPC)/wii_rules
 # SOURCES is a list of directories containing source code
 # INCLUDES is a list of directories containing extra header files
 #---------------------------------------------------------------------------------
-TARGET		:=	$(notdir $(CURDIR))
+TARGET		:=	exfat-wii
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
@@ -25,7 +25,7 @@ INCLUDES	:=  include
 # options for code generation
 #---------------------------------------------------------------------------------
 
-CFLAGS	= -g -O2 -Wall $(MACHDEP) $(INCLUDE) --std c23
+CFLAGS	= -g -O2 -Wall -Wextra -Wno-unused-parameter $(MACHDEP) $(INCLUDE) --std c23
 CXXFLAGS	=	$(CFLAGS)
 
 LDFLAGS	=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map

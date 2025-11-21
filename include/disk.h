@@ -6,6 +6,7 @@
 #define _EXFAT_DISKIO_
 #include <sys/reent.h>
 #include <sys/stat.h>
+#include <sys/iosupport.h>
 
 struct File {
 	uint64_t size;
@@ -39,9 +40,17 @@ int exfat_Stat(struct _reent* r, const char* path, struct stat* stat);
 
 int exfat_Fstat(struct _reent* r, void* file, struct stat* stat);
 
+int exfat_Statvfs(struct _reent* r, const char* path, struct statvfs* stat);
+
 int exfat_Chdir(struct _reent* r, const char* name);
 
 int exfat_Link(struct _reent* r, const char* curlink, const char* newlink);
+
+int exfat_Unlink(struct _reent* r, const char* name);
+
+int exfat_Ftruncate(struct _reent* r, void* file, off_t len);
+
+int exfat_Fsync(struct _reent* r, void* file);
 
 
 // Directory I/O
@@ -54,5 +63,5 @@ int exfat_Dirclose(struct _reent* r, DIR_ITER* dirstate);
 
 int exfat_Dirnext(struct _reent* r, DIR_ITER* dirstate, char* filename, struct stat* stat);
 
-
+int exfat_DirReset(struct _reent* r, DIR_ITER* dirstate);
 #endif

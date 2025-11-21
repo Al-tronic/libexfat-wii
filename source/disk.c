@@ -1,6 +1,7 @@
 #include "disk.h"
 #include <fcntl.h>
 #include <errno.h>
+#include <string.h>
 
 #include "partition.h"
 #include "utils.h"
@@ -11,6 +12,14 @@ int exfat_Open(struct _reent* r, void* filestruct, const char* path, int flags, 
 	const char* pathend = nullptr;
 	struct Partition* partition = exfat_GetPartitionFromPath(path);
 	if (!partition)
+	{
+		r->_errno = ENODEV;
+		return -1;
+	}
+
+	if (strchr(path, ':') != nullptr)
+		path = strchr(path, ':') + 1;
+	if (strchr(path, ':') != nullptr)
 	{
 		r->_errno = ENODEV;
 		return -1;
@@ -34,6 +43,11 @@ int exfat_Open(struct _reent* r, void* filestruct, const char* path, int flags, 
 	else
 	{
 		r->_errno = EACCES;
+		return -1;
+	}
+	if (file->write && partition->readonly)
+	{
+		r->_errno = EROFS;
 		return -1;
 	}
 

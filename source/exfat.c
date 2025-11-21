@@ -61,9 +61,9 @@ bool exfatMount(const char* name, const DISC_INTERFACE* disk)
 	if (!tab)
 		return false;
 	memcpy(tab, &exfat_defaultdevoptab, sizeof(devoptab_t));
-	struct Partition* partition = (struct Partition*)(tab + sizeof(struct Partition));
-	strcpy(partition->name, devname);
-	tab->name = (const char*)&partition->name;
+	struct Partition* partition = (struct Partition*)(tab + sizeof(devoptab_t));
+	strncpy(partition->name, devname, 10);
+	tab->name = (const char*)partition->name;
 	tab->deviceData = partition;
 	partition->disk = disk;
 	if (!exfat_CreatePartition(partition, sector))
@@ -85,6 +85,6 @@ void exfatUnmount(const char* name)
 		return; // Not a device we mounted
 	struct Partition* partition = tab->deviceData;
 	// TODO: Add closing/flushing files
-	RemoveDevice(tab);
+	RemoveDevice(name);
 	free_(tab);
 }

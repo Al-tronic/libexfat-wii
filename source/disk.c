@@ -56,10 +56,25 @@ int exfat_Open(struct _reent* r, void* filestruct, const char* path, int flags, 
 	file->prev = nullptr;
 	file->next = nullptr;
 	LWP_MutexLock(partition->lock);
-	
+	struct Directory dir = {};
+	bool exists = exfat_GetEntryFromPath(path, partition, &dir);
+	if ((flags & O_CREAT) && (flags & O_EXCL) && exists)
+	{
+		LWP_MutexUnlock(partition->lock);
+		r->_errno = EEXIST;
+		return -1;
+	}
 	LWP_MutexUnlock(partition->lock);
 	if (!partition->firstopen)
+	{
 		partition->firstopen = file;
+		partition->lastopen = file;
+	}
+	else
+	{
+		file->prev = partition->lastopen;
+		partition->lastopen = file;
+	}
 }
 
 int exfat_Close(struct _reent* r, void* handle)

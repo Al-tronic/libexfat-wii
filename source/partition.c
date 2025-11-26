@@ -2,6 +2,7 @@
 #include "utils.h"
 #include <sys/iosupport.h>
 #include <string.h>
+#include <errno.h>
 
 struct GCC_PACKED MBREntry {
 	uint8_t status;
@@ -11,6 +12,8 @@ struct GCC_PACKED MBREntry {
 	uint32_t LBA;
 	uint32_t sectors;
 };
+
+enum VolumeFlags { ActiveFat = 1, VolumeDirty = 2, MediaFailure = 4 };
 
 bool exfat_CreatePartition(struct Partition* partition, uint8_t* buffer)
 {
@@ -32,14 +35,23 @@ bool exfat_CreatePartition(struct Partition* partition, uint8_t* buffer)
 		if (!partition->startsector)
 			return false;
 		partition->volumesize = __builtin_bswap64(*(uint64_t*)&tempbuf[72]);
-		partition->partitionoffset = __builtin_bswap64(*(uint64_t*)&tempbuf[64]);
 		partition->dualfat = (tempbuf[110] == 2);
 		partition->sectorsize = tempbuf[108];
-		partition->sectorspercluster = tempbuf[109];
+		partition->clustersize = tempbuf[109];
 		partition->clustercount = __builtin_bswap32(*(uint32_t*)&tempbuf[92]);
 		partition->clusteroffset = __builtin_bswap32(*(uint32_t*)&tempbuf[88]);
 		partition->volumesize = __builtin_bswap64(*(uint64_t*)&tempbuf[72]);
-		partition->readonly = partition->disk->features & FEATURE_MEDIUM_CANWRITE;
+		partition->readonly = !(partition->disk->features & FEATURE_MEDIUM_CANWRITE);
+		partition->rootdir = __builtin_bswap32(*(uint32_t*)&tempbuf[96]);
+		partition->fatlength =  __builtin_bswap32(*(uint32_t*)&tempbuf[84]);
+		partition->fatoffset = __builtin_bswap32(*(uint32_t*)&tempbuf[80]);
+		uint8_t flags = tempbuf[106];
+		partition->activefat = flags & ActiveFat;
+		if (flags & VolumeDirty || flags & MediaFailure)
+		{
+			errno = EIO;
+			return false;
+		}
 		return true;
 	}
 	return false;

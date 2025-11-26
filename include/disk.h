@@ -38,7 +38,7 @@ int exfat_Rename(struct _reent* r, const char* oldname, const char* newname);
 
 int exfat_Stat(struct _reent* r, const char* path, struct stat* stat);
 
-int exfat_Fstat(struct _reent* r, void* file, struct stat* stat);
+int exfat_Fstat(struct _reent* r, void* handle, struct stat* stat);
 
 int exfat_Statvfs(struct _reent* r, const char* path, struct statvfs* stat);
 
@@ -48,9 +48,9 @@ int exfat_Link(struct _reent* r, const char* curlink, const char* newlink);
 
 int exfat_Unlink(struct _reent* r, const char* name);
 
-int exfat_Ftruncate(struct _reent* r, void* file, off_t len);
+int exfat_Ftruncate(struct _reent* r, void* handle, off_t len);
 
-int exfat_Fsync(struct _reent* r, void* file);
+int exfat_Fsync(struct _reent* r, void* handle);
 
 
 // Directory I/O

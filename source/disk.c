@@ -75,12 +75,41 @@ int exfat_Open(struct _reent* r, void* filestruct, const char* path, int flags, 
 		file->prev = partition->lastopen;
 		partition->lastopen = file;
 	}
+	partition->openfiles++;
+	return (int)file;
 }
 
 int exfat_Close(struct _reent* r, void* handle)
 {
+	if (!handle)
+	{
+		r->_errno = EBADF;
+		return -1;
+	}
+	struct File* file = (struct File*)handle;
+	struct File* prev = file->prev;
+	prev->next = file->next;
+	prev->next->prev = file->prev;
+	file->partition->openfiles--;
+	return 0;
 }
 
 ssize_t exfat_Write(struct _reent* r,  void* handle, const char* buffer, size_t len)
 {
-} 
+}
+
+ssize_t exfat_Read(struct _reent* r, void* handle, char* buffer size_t len)
+{
+	struct File* file = (struct File*)handle;
+	struct Partition* partition = file->partition;
+	if (len <= 0)
+		return 0;
+	if (!handle || !file->read)
+	{
+		r->_errno = EBADF;
+		return -1;
+	}
+
+	size_t sectors = len / partition->sectorsize;
+	size_t remainder = len % partition->sectorsize;
+	partition->disk->readSectors(

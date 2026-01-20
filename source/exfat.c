@@ -88,7 +88,7 @@ void exfatUnmount(const char* name)
 	if (tab->open_r != exfat_Open)
 		return; // Not a device we mounted
 	struct Partition* partition = tab->deviceData;
-	// TODO: Add closing/flushing files
 	RemoveDevice(name);
+	partition->disk->shutdown();
 	free_((void*)tab);
 }

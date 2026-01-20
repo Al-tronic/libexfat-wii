@@ -3,6 +3,7 @@
 #define __EXFAT_UTILS__
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "partition.h"
 #include "disk.h"
@@ -44,6 +45,7 @@ inline bool exfat_GetEntryFromPath(const char* path, struct Partition* partition
 	while (!found)
 	{
 		const char* next = strchr(pos, '/');
-
+		
+	}
 }
 #endif

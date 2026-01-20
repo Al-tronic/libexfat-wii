@@ -7,12 +7,14 @@
 #include <sys/reent.h>
 #include <sys/stat.h>
 #include <sys/iosupport.h>
+#include "partition.h"
 
 struct File {
 	uint64_t size;
 	uint64_t position;	
 	struct File* next; // Next file in a doubly linked list
 	struct File* prev; // Previous file in a doubly linked list
+	struct Partition* partition;
 	bool read;
 	bool write;
 	bool modified;
